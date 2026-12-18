@@ -1,9 +1,15 @@
 local nvim_create = vim.api.nvim_create_autocmd
 nvim_create("TextYankPost", {
 	callback = function()
-		vim.highlight.on_yank({})
+		vim.hl.hl_op({ higroup = "Visual", timeout = 200 })
 	end,
 	desc = "highlights yank",
+})
+nvim_create("TextPutPost", {
+	callback = function()
+		vim.hl.hl_op({ higroup = "Visual", timeout = 200 })
+	end,
+	desc = "highlights paste",
 })
 -- nvim_create("WinEnter", {
 -- 	callback = function()

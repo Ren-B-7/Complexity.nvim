@@ -84,11 +84,53 @@ utils.create_and_name_file = function(log)
 	vim.ui.input(info, callback)
 end
 
-utils.find_format_file = function(lsp_name)
-	local files = vim.fs.find(function(name, path)
-		return name:match(lsp_name .. ".*$")
-	end, { limit = 1, type = "file", path = vim.fn.stdpath("config") })
-	return files and files[1] or {}
-end
+utils.find_format_file = function(file_pattern)
+	-- Normalize 'clang-format' or '.clang-format' into a strict Lua pattern matching both
+	local search_pattern = file_pattern
+	if string.find(file_pattern, "clang") then
+		search_pattern = "%.?clang%-format" -- Matches both '.clang-format' and 'clang-format'
+	end
 
+	-- 1. Search top-down in the current working directory
+	local start_path = vim.fn.getcwd()
+	local files = vim.fs.find(function(name)
+		return name:match(search_pattern) ~= nil
+	end, {
+		upward = false,
+		type = "file",
+		path = start_path,
+		limit = 1,
+	})
+
+	if files and #files > 0 and files[1] ~= "" then
+		return files[1]
+	end
+
+	-- 2. Check if the config/format-options directory exists
+	local format_options_dir = vim.fn.stdpath("config") .. "/format-options"
+	if vim.fn.isdirectory(format_options_dir) == 1 then
+		local options_files = vim.fs.find(function(name)
+			return name:match(search_pattern) ~= nil
+		end, {
+			upward = false,
+			type = "file",
+			path = format_options_dir,
+			limit = 1,
+		})
+
+		if options_files and #options_files > 0 and options_files[1] ~= "" then
+			return options_files[1]
+		end
+	end
+
+	-- 3. Fall back specifically for clang-format targets
+	if string.find(file_pattern, "clang") then
+		local fallback = format_options_dir .. "/clang-format/clang-format"
+		if vim.fn.filereadable(fallback) == 1 then
+			return fallback
+		end
+	end
+
+	return nil
+end
 return utils

@@ -62,7 +62,7 @@ return {
 			formatters = {
 				["clang-format"] = {
 					prepend_args = function()
-						local format_root = require("utils.functions").find_format_file("clang")
+						local format_root = require("utils.functions").find_format_file("clang-format")
 						local out = format_root and { "--style=file:" .. format_root } or {}
 						return out
 					end,

@@ -92,7 +92,7 @@ local lua_ls_opts = {
 local clangd_opts = {
 	cmd = {
 		"clangd",
-		"--fallback-style=file:" .. require("utils.functions").find_format_file("clang"),
+		"--fallback-style=file:" .. require("utils.functions").find_format_file("clang-format"),
 		"--clang-tidy",
 	},
 	settings = {
